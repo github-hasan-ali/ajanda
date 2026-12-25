@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com https://www.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Ajanda</title>
+<meta name="description" content="Kareli not ajandası. Notlar kendi cihazında kalır, internetsiz de çalışır.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1b1b1b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="simge-192.png"><link rel="apple-touch-icon" href="simge-180.png">
+<link rel="stylesheet" href="ajanda.css"></head>
+<body>
+<nav id="sekme" aria-label="Görünüm">
+<button data-g="gun">Gün</button><button data-g="hafta">Hafta</button><button data-g="ay">Ay</button><button data-g="yil">Yıl</button><button data-g="ara">Ara</button><button data-g="ayar">Ayarlar</button>
+</nav>
+<main id="sayfa"></main>
+<div id="yenile" hidden>Google bağlantısının süresi doldu. <button>Yenile</button></div>
+<div id="bildirim" role="status"></div>
+<div id="baski"></div>
+<input id="dosya" type="file" accept=".json,application/json" hidden>
+<script src="ayar.js"></script><script src="veri.js"></script><script src="ajanda.js"></script>
+</body></html>

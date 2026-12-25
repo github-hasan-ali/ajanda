@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "ajanda": {
+      "$kisi": {
+        ".read": "auth != null && auth.uid === $kisi",
+        ".write": "auth != null && auth.uid === $kisi",
+        "notlar": {
+          "$not": {
+            ".validate": "newData.hasChildren(['t','u']) && newData.child('t').isString() && newData.child('u').isNumber() && (!data.exists() || newData.child('u').val() >= data.child('u').val())"
+          }
+        }
+      }
+    }
+  }
+}
