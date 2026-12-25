@@ -38,7 +38,7 @@ let N=oku('ajanda.notlar',{}), kirli=false,  bekle, esitBekle;
 const metin=k=>N[k]?.t||'';
 function kaydet(){clearTimeout(bekle); cizimleriYaz(); if(!kirli) return; try{localStorage.setItem('ajanda.notlar',JSON.stringify(Object.fromEntries(Object.entries(N).filter(([k])=>k[0]!='C'))));kirli=false;}catch{bildir('Not kaydedilemedi: cihazın depolama alanı dolu ya da kapalı. Ayarlardan yedek al.',9000);}}
 const koyN=(k,v)=>{N[k]=v;if(k[0]=='C')kirliC.add(k);else kirli=true;};
-function yaz(k,t){koyN(k,{t,u:Math.max(Date.now(),(N[k]?.u||0)+1)});clearTimeout(bekle);bekle=setTimeout(kaydet,250);if(baglanti()){clearTimeout(esitBekle);esitBekle=setTimeout(()=>esitle(),baglanti().tur=='github'?20000:4000);}}
+function yaz(k,t){koyN(k,{t,u:Math.max(Date.now(),(N[k]?.u||0)+1)});clearTimeout(bekle);bekle=setTimeout(kaydet,250);if(baglanti()){clearTimeout(esitBekle);esitBekle=setTimeout(()=>esitle(),baglanti().tur=='github'?30000:4000);}}
 let bZ; function bildir(t,ms=3500){clearTimeout(bZ);$('#bildirim').textContent=t;bZ=setTimeout(()=>$('#bildirim').textContent='',ms);}
 
 /* ---- görünümler ---- */
@@ -71,6 +71,21 @@ function yaklasan(t){ // sonraki 60 gündeki özel günler; Ramazan'ın her gün
   return L.length?[el('h2',{},'Yaklaşan özel günler'),L.map(([q,a])=>el('button',{class:'yakin',onclick:()=>git('gun',q)},el('b',{},`${q.getUTCDate()} ${AYLAR[q.getUTCMonth()]}`),el('span',{class:kirmiziAd(q,a)?'tatil':''},a)))]:null;
 }
 const acik=(sol,yan,cl='')=>[el('div',{class:'acik '+cl},el('div',{class:'solsayfa'},sol),el('aside',{class:'yansayfa'},yan))];
+const ANDROID=/Android/.test(navigator.userAgent), A={es:false,geri:false,yer:null,kaynak:null}; // ayarlar sayfasında açık olan seçenekler
+const bag=(href,t)=>el('a',{href,target:'_blank',rel:'noopener noreferrer'},t);
+function ghForm(){
+  const depo=el('input',{class:'alan',id:'depo',placeholder:'kullaniciadi/ajanda-notlarim',autocapitalize:'off',autocomplete:'off',spellcheck:'false',value:sahip&&sahip+'/ajanda-notlarim'}),anh=el('input',{class:'alan',id:'anh',type:'password',autocomplete:'off'});
+  return el('section',{class:'form'},el('ol',{},el('li',{},bag('https://github.com/new?name=ajanda-notlarim&visibility=private','Özel not deponu aç'),'. Adı ajanda-notlarim, görünürlüğü Private olsun. Daha önce açtıysan onu kullan.'),el('li',{},bag('https://github.com/settings/personal-access-tokens/new?name=Ajanda&contents=write','Erişim anahtarı oluştur'),'. Only select repositories ile yalnızca bu depoyu seç, Contents iznini Read and write yap.'),el('li',{},'Depo adını ve anahtarı buraya yaz.')),
+    el('label',{for:'depo'},'Depo'),depo,el('label',{for:'anh'},'Erişim anahtarı'),anh,el('p',{style:'margin-top:10px'},'Anahtar bu cihazın tarayıcısında saklanır. Ortak kullanılan bilgisayarda girme.'),el('button',{class:'dugme ana',onclick:()=>bagla(depo.value,anh.value)},'GitHub’a bağlan'));
+}
+const KURALLAR="{\n  \"rules\": {\n    \"ajanda\": {\n      \"$kisi\": {\n        \".read\": \"auth != null && auth.uid === $kisi\",\n        \".write\": \"auth != null && auth.uid === $kisi\",\n        \"notlar\": {\n          \"$not\": {\n            \".validate\": \"newData.hasChildren(['t','u']) && newData.child('t').isString() && newData.child('u').isNumber() && (!data.exists() || newData.child('u').val() >= data.child('u').val())\"\n          }\n        }\n      }\n    }\n  }\n}";
+function fbForm(){
+  const g=(id,oz)=>el('input',{class:'alan',id,autocapitalize:'off',spellcheck:'false',...oz});
+  const kod=el('textarea',{class:'kod',id:'fbkod',rows:5,spellcheck:'false',placeholder:'const firebaseConfig = { ... }'}),ps=g('fbposta',{type:'email',autocomplete:'username'}),pr=g('fbparola',{type:'password',autocomplete:'current-password'});
+  return el('section',{class:'form'},el('p',{},'Notların kendi Firebase projende saklanır, ücretsiz planda 1 GB yer var. Kurulum bir kez yapılır, öbür cihazlarda yalnızca aşağıdaki üç alanı doldurursun.'),
+    el('ol',{},el('li',{},bag('https://console.firebase.google.com/','Firebase konsolunda'),' yeni proje aç.'),el('li',{},'Authentication bölümünde Email/Password girişini aç, Users sekmesinden kendine bir e-posta ve parola ekle.'),el('li',{},'Realtime Database oluştur. Kurallar (Rules) sekmesine şu düğmeyle kopyaladığın metni yapıştırıp yayınla: ',el('button',{class:'dugme',type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(KURALLAR);bildir('Kurallar kopyalandı.');}catch{bildir('Kopyalanamadı. Kurallar uygulama deposundaki firebase-kurallari.json dosyasında.',7000);}}},'Kuralları kopyala')),el('li',{},'Proje ayarlarında bir Web uygulaması ekle, çıkan firebaseConfig kodunu kopyala.')),
+    el('label',{for:'fbkod'},'firebaseConfig kodu'),kod,el('label',{for:'fbposta'},'E-posta'),ps,el('label',{for:'fbparola'},'Parola'),pr,el('p',{style:'margin-top:10px'},'Parola saklanmaz. Giriş bu cihazda açık kalır, ortak kullanılan bilgisayarda bağlanma.'),el('button',{class:'dugme ana',onclick:()=>fbBagla(kod.value,ps.value,pr.value)},'Firebase’e bağlan'));
+}
 const C={...DEFTER,
   gun(){
     const t=S,m=t.getUTCMonth(),i=sira(t),p=pzt(t),h=hafta(t);
@@ -105,30 +120,28 @@ const C={...DEFTER,
     bul(); requestAnimationFrame(()=>q.focus()); return [bas(null,'Ara','Bütün günler, haftalar, aylar ve defter sayfaları. El yazısında arama yapılmaz.'),q,liste];
   },
   ayar(){
-    const b=baglanti(),depo=el('input',{class:'alan',id:'depo',placeholder:'kullaniciadi/notlarim',autocapitalize:'off',autocomplete:'off',spellcheck:'false',value:sahip&&sahip+'/ajanda-notlarim'}),anh=el('input',{class:'alan',id:'anh',type:'password',autocomplete:'off'});
+    const b=baglanti(),son=oku('ajanda.son',null),dy=oku('ajanda.dosyaYedek',null),tarih=t=>new Date(t).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'});
     const dg=(t,f,ana)=>el('button',{class:'dugme'+(ana?' ana':''),onclick:f},t), kurulu=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-    const son=oku('ajanda.son',null),bag=(href,t)=>el('a',{href,target:'_blank',rel:'noopener noreferrer'},t);
-    return [bas(null,'Ayarlar','Notların yalnızca senin cihazında durur'),el('div',{class:'ayar'},
-      el('h2',{},'Uygulamayı kur'),kurulu?el('p',{},'Uygulama bu cihazda kurulu.'):kurIstek?dg('Bu cihaza kur',kur,true):el('ul',{style:'padding-left:20px;margin-bottom:12px'},el('li',{},'iPhone ve iPad: Safari’de Paylaş, sonra Ana Ekrana Ekle.'),el('li',{},'Android: tarayıcı menüsünde Uygulamayı yükle ya da Ana ekrana ekle.'),el('li',{},'Bilgisayar: Chrome ve Edge’de adres çubuğundaki yükle simgesi.')),
+    const sec=(o)=>()=>{Object.assign(A,o);yenidenCiz();}, secenek=(t,a,acik,f)=>el('button',{class:'secenek','aria-pressed':String(!!acik),onclick:f},el('b',{},t),el('span',{},a));
+    const yerler=(yer)=>el('div',{class:'secenekler'},yer=='geri'&&secenek('Dosyadan','Daha önce aldığın yedek dosyası',false,()=>$('#dosya').click()),
+      GOOGLE_ISTEMCI&&secenek('Google Drive','Google hesabınla girersin',false,googleGiris),
+      secenek('GitHub','Kendi özel depon',A.yer==yer&&A.kaynak=='github',sec({yer,kaynak:'github'})),secenek('Firebase','Kendi Firebase projen',A.yer==yer&&A.kaynak=='firebase',sec({yer,kaynak:'firebase'})));
+    const form=yer=>A.yer==yer&&A.kaynak?(A.kaynak=='github'?ghForm():fbForm()):null, es=!!b||A.es;
+    return [bas(null,'Ayarlar',b?'Eşitlemeli çalışıyor':'Notların yalnızca bu cihazda'),el('div',{class:'ayar'},
+      el('h2',{},'Çalışma şekli'),el('div',{class:'secenekler'},
+        secenek('Eşitlemesiz','Notların yalnızca bu cihazda durur',!es,()=>{if(b){if(!confirm('Eşitleme kapansın mı? Notların bu cihazda kalır.'))return;for(const k of ['baglanti','taban','son','depo'])localStorage.removeItem('ajanda.'+k);bildir('Eşitleme kapandı. Notların bu cihazda duruyor.');}Object.assign(A,{es:false,kaynak:null});yenidenCiz();}),
+        secenek('Eşitlemeli','Bütün cihazlarında aynı notlar',es,sec({es:true}))),
+      b?[el('p',{},(b.tur=='google'?`Google Drive’a bağlı${b.kim?' ('+b.kim+')':''}. `:b.tur=='firebase'?`Firebase’e bağlı (${b.kim}). `:`${b.depo} deposuna bağlı. `)+(son?'Son eşitleme: '+tarih(son)+'.':'Henüz eşitlenmedi.')),dg('Şimdi eşitle',()=>esitle(true),true)]
+      :A.es&&[el('p',{},'Notların nerede saklansın? Bu cihazda da durmaya devam ederler.'),yerler('es'),form('es')],
+      el('h2',{},'Yedek al'),el('p',{},'Bütün notların tek dosyada, istediğin yere. '+(dy?'Son dosya yedeği: '+tarih(dy)+'.':'Henüz dosya yedeği almadın.')),
+      IOS?dg('Dosyalar’a ya da iCloud’a kaydet',()=>yedekle('paylas'),true):ANDROID?[dg('Drive’a ya da başka yere gönder',()=>yedekle('paylas'),true),dg('Bu cihaza indir',()=>yedekle())]:[window.showSaveFilePicker&&dg('Yerini seçip kaydet',()=>yedekle('sec'),true),dg('İndirilenlere kaydet',()=>yedekle())],
+      el('h2',{},'Notlarımı geri al'),A.geri?[el('p',{},'Nereden almak istiyorsun? Gelen notlar buradakilere eklenir, hiçbiri silinmez. GitHub ya da Firebase seçersen oradan eşitlemeli devam edersin.'),yerler('geri'),form('geri')]:dg('Geri al',sec({geri:true})),
+      el('h2',{},'Uygulamayı kur'),kurulu?el('p',{},'Uygulama bu cihazda kurulu.'):kurIstek?dg('Bu cihaza kur',kur,true):el('p',{},IOS?'Safari’de Paylaş, sonra Ana Ekrana Ekle.':ANDROID?'Tarayıcı menüsünde Uygulamayı yükle ya da Ana ekrana ekle.':'Chrome ve Edge’de adres çubuğundaki yükle simgesi.'),
       dg('Uygulamayı paylaş',paylas),el('p',{},'Paylaşınca yalnızca boş ajanda gider, notların gitmez.'),
-      sahip&&el('p',{},'Kendi GitHub’ında ayrı bir kopya isteyen: ',bag(`https://github.com/${sahip}/${uygDepo}/generate`,'ajandayı kopyala'),'.'),
-      el('h2',{},'Yedek'),el('p',{},'Tarayıcı verilerini silersen notlar da silinir. Arada bir yedek al ya da aşağıdan eşitlemeyi aç.'),dg('Yedek indir',yedekle),dg('Yedekten geri yükle',()=>$('#dosya').click()),
-      el('h2',{},'Cihazlar arası eşitleme'),
-      b?[el('p',{},(b.tur=='google'?`Google Drive’a bağlı${b.kim?' ('+b.kim+')':''}. `:b.tur=='firebase'?`Firebase’e bağlı (${b.kim}). `:`${b.depo} deposuna bağlı. `)+(son?'Son eşitleme: '+new Date(son).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})+'.':'Henüz eşitlenmedi.')),dg('Şimdi eşitle',()=>esitle(true),true),dg('Bağlantıyı kes',()=>{for(const k of ['baglanti','taban','son'])localStorage.removeItem('ajanda.'+k);ciz();serit();bildir('Bağlantı kesildi. Notların bu cihazda duruyor.');})]
-      :[GOOGLE_ISTEMCI&&[el('p',{},'İsteğe bağlı. Notların kendi Google Drive’ına yazılır, telefon ve bilgisayarın oradan eşitlenir. Uygulama Drive’ındaki öbür dosyaları göremez.'),dg('Google ile bağlan',googleGiris,true)],fbForm(),
-        el('details',{},el('summary',{},'GitHub ile bağlan'),el('p',{},'Notların kendi özel GitHub depona yazılır.'),el('ol',{},el('li',{},bag('https://github.com/new?name=ajanda-notlarim&visibility=private','Özel not deponu aç'),': adı ajanda-notlarim, görünürlüğü Private olsun.'),el('li',{},bag('https://github.com/settings/personal-access-tokens/new?name=Ajanda&contents=write','Erişim anahtarı oluştur'),': Only select repositories ile yalnızca bu depoyu seç, Contents iznini Read and write yap.'),el('li',{},'Aşağıya depo adını ve anahtarı gir.')),
-        el('label',{for:'depo'},'Depo'),depo,el('label',{for:'anh'},'Erişim anahtarı'),anh,el('p',{style:'margin-top:10px'},'Anahtar bu cihazın tarayıcısında saklanır. Ortak kullanılan bilgisayarda girme.'),dg('Bağla',()=>bagla(depo.value,anh.value),true))])];
+      sahip&&[el('h2',{},'Kendi kopyan'),el('p',{},'Ajandayı kendi GitHub’ına alırsan adresi de uygulaması da senin olur. Mecburi değil, buradan da kullanabilirsin.'),el('ol',{},el('li',{},bag(`https://github.com/${sahip}/${uygDepo}/generate`,'Ajandayı kopyala'),'. Adı ajanda, görünürlüğü Public olsun. İçinde notların olmaz.'),el('li',{},'Yeni deponda Settings, Pages bölümünde Branch için main seç, Save de.'),el('li',{},'Birkaç dakika sonra kullaniciadin.github.io/ajanda adresinde açılır.'))])];
   }
 };
-const KURALLAR="{\n  \"rules\": {\n    \"ajanda\": {\n      \"$kisi\": {\n        \".read\": \"auth != null && auth.uid === $kisi\",\n        \".write\": \"auth != null && auth.uid === $kisi\",\n        \"notlar\": {\n          \"$not\": {\n            \".validate\": \"newData.hasChildren(['t','u']) && newData.child('t').isString() && newData.child('u').isNumber() && (!data.exists() || newData.child('u').val() >= data.child('u').val())\"\n          }\n        }\n      }\n    }\n  }\n}";
-function fbForm(){
-  const dis=(h,t)=>el('a',{href:h,target:'_blank',rel:'noopener noreferrer'},t), g=(id,oz)=>el('input',{class:'alan',id,autocapitalize:'off',spellcheck:'false',...oz});
-  const kod=el('textarea',{class:'kod',id:'fbkod',rows:5,spellcheck:'false',placeholder:'const firebaseConfig = { ... }'}),ps=g('fbposta',{type:'email',autocomplete:'username'}),pr=g('fbparola',{type:'password',autocomplete:'current-password'});
-  return el('details',{open:!GOOGLE_ISTEMCI},el('summary',{},'Kendi Firebase’inle bağlan'),el('p',{},'Notların kendi Firebase projende saklanır, ücretsiz planda 1 GB yer var. Kurulum bir kez yapılır, öbür cihazlarda yalnızca aşağıdaki üç alanı doldurursun.'),
-    el('ol',{},el('li',{},dis('https://console.firebase.google.com/','Firebase konsolunda'),' yeni proje aç.'),el('li',{},'Authentication bölümünde Email/Password girişini aç, Users sekmesinden kendine bir e-posta ve parola ekle.'),el('li',{},'Realtime Database oluştur. Kurallar (Rules) sekmesine şu düğmeyle kopyaladığın metni yapıştırıp yayınla: ',el('button',{class:'dugme',type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(KURALLAR);bildir('Kurallar kopyalandı.');}catch{bildir('Kopyalanamadı. Kurallar uygulama deposundaki firebase-kurallari.json dosyasında.',7000);}}},'Kuralları kopyala')),el('li',{},'Proje ayarlarında bir Web uygulaması ekle, çıkan firebaseConfig kodunu kopyala.')),
-    el('label',{for:'fbkod'},'firebaseConfig kodu'),kod,el('label',{for:'fbposta'},'E-posta'),ps,el('label',{for:'fbparola'},'Parola'),pr,el('p',{style:'margin-top:10px'},'Parola saklanmaz. Giriş bu cihazda açık kalır, ortak kullanılan bilgisayarda bağlanma.'),el('button',{class:'dugme ana',onclick:()=>fbBagla(kod.value,ps.value,pr.value)},'Firebase’e bağlan'));
-}
-function ciz(){cizer=null;$('#sayfa').className='g-'+G;for(const d of document.querySelectorAll('#sekme button'))d.dataset.g==(G=='sayfa'?'defter':G)?d.setAttribute('aria-current','page'):d.removeAttribute('aria-current');$('#sayfa').replaceChildren(...C[G]().flat(Infinity).filter(Boolean));document.title=G=='gun'?ad(S):G=='sayfa'?sayfaAdi(P):'Ajanda';}
+function ciz(){cizer=null;$('#sayfa').className='g-'+G;for(const d of document.querySelectorAll('#sekme button'))d.dataset.g==(G=='sayfa'?'defter':G)?d.setAttribute('aria-current','page'):d.removeAttribute('aria-current');$('#sayfa').replaceChildren(...C[G]().flat(Infinity).filter(Boolean));serit();document.title=G=='gun'?ad(S):G=='sayfa'?sayfaAdi(P):'Ajanda';}
 
 /* ---- yazdırma: A4, solda delgeç payı ---- */
 function yazdir(L,bos){ // öğe: gün ya da defter sayfası anahtarı
@@ -139,32 +152,67 @@ function yazdir(L,bos){ // öğe: gün ya da defter sayfası anahtarı
 
 /* ---- yedek ---- */
 const gecerli=o=>o&&typeof o=='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([k,v])=>/^([CY]?(\d{4}-\d\d-\d\d|[HA]\d{4}-\d\d|S[0-9a-z]{6,24})|BS[0-9a-z]{6,24})$/.test(k)&&v&&typeof v.t=='string'&&Number.isFinite(v.u))):null;
-function yedekle(){kaydet();const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify({ajanda:1,notlar:N},null,1)],{type:'application/json'})),download:`ajanda-yedek-${anahtar(bugun())}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);}
+async function yedekle(yol){
+  kaydet();const m=JSON.stringify({ajanda:1,notlar:N},null,1),isim=`ajanda-yedek-${anahtar(bugun())}`,tamam=t=>{koy('ajanda.dosyaYedek',Date.now());if(G=='ayar')yenidenCiz();bildir(t);};
+  try{
+    if(yol=='paylas') for(const [u,tur] of [['.json','application/json'],['.txt','text/plain']]){const files=[new File([m],isim+u,{type:tur})];if(navigator.canShare?.({files})){await navigator.share({files});return tamam('Yedek alındı.');}}
+    if(yol=='sec'){const h=await showSaveFilePicker({suggestedName:isim+'.json',types:[{description:'Ajanda yedeği',accept:{'application/json':['.json']}}]}),w=await h.createWritable();await w.write(m);await w.close();return tamam('Yedek kaydedildi: '+h.name);}
+  }catch(e){if(e.name=='AbortError')return;}
+  const a=el('a',{href:URL.createObjectURL(new Blob([m],{type:'application/json'})),download:isim+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);tamam('Yedek indirildi.');
+}
 $('#dosya').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),o=j.ajanda==1&&gecerli(j.notlar);if(!o)throw 0;let n=0;
   for(const k in o){const b=N[k];if(b?.t===o[k].t)continue;n++;if(!b||!b.t.trim())yaz(k,o[k].t);else if(o[k].t.trim())yaz(k,birlestirK(k,b,o[k]));}
-  kaydet();ciz();bildir(n?`${n} not yedekten eklendi.`:'Yedekteki notlar zaten burada.');}catch{bildir('Bu dosya bir ajanda yedeği değil.');}});
+  Object.assign(A,{geri:false,kaynak:null});kaydet();ciz();bildir(n?`${n} kayıt yedekten geri geldi.`:'Yedekteki notlar zaten burada.');}catch{bildir('Bu dosya bir ajanda yedeği değil.');}});
 const birlestirK=(k,y,u)=>{if(k[0]=='C')try{return cizimBirlestir(y.t,u.t);}catch{}return 'CBY'.includes(k[0])?(y.u>u.u?y:u).t:birlestir(y.t,u.t);};
 const birlestir=(a,b)=>a.includes(b)?a:b.includes(a)?b:a+'\n\n--- öbür cihazdan ---\n'+b;
 
 /* ---- eşitleme. Kaynak: Google Drive (uygulamanın gizli klasörü) ya da özel GitHub deposu ---- */
-const baglanti=()=>oku('ajanda.baglanti',null), koy=(k,v)=>localStorage.setItem(k,JSON.stringify(v)), DOSYA='notlar.json';
+const baglanti=()=>oku('ajanda.baglanti',null), koy=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const coznot=ham=>{let j;try{j=JSON.parse(ham);}catch{}const n=j?.ajanda==1&&gecerli(j.notlar);if(!n)throw {bozuk:1};return n;};
 async function iste(url,jeton,o={}){
   const r=await fetch(url,{cache:'no-store',...o,headers:{...(jeton&&{Authorization:'Bearer '+jeton}),...o.headers}});
   if(!r.ok){const e=Error('ag');e.kod=r.status;throw e;} return r;
 }
 const gh=(b,yol,o={})=>iste('https://api.github.com/repos/'+b.depo+yol,b.anahtar,{...o,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...o.headers}});
+const tabanAd=k=>k.replace(/^[BCY]/,'');
+async function blobSha(m){const u=new TextEncoder().encode(m),h=new TextEncoder().encode(`blob ${u.length}\0`),x=new Uint8Array(h.length+u.length);x.set(h);x.set(u,h.length);return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',x)),q=>q.toString(16).padStart(2,'0')).join('');}
 const DR='https://www.googleapis.com/';
 // her kaynak: al() -> {uzak: birleşik notlar, kendi: üstüne yazılacak dosyanın notları, im}, koy(im, metin, kendi)
 const KAYNAK={
-  github:{
+  github:{ // notlar/<gün>.json; yalnız değişen dosya iner, yalnız değişen dosya gider, hepsi tek kayıtta
     async al(b){
-      if((await(await gh(b,'')).json()).private!==true) throw {acik:1};
-      let sha=null;try{sha=(await(await gh(b,'/contents/'+DOSYA)).json()).sha;}catch(e){if(e.kod!=404)throw e;}
-      const uzak=sha?coznot(await(await gh(b,'/git/blobs/'+sha,{headers:{Accept:'application/vnd.github.raw+json'}})).text()):{};
-      return {uzak,kendi:uzak,im:sha};
+      const d=await(await gh(b,'')).json(); if(d.private!==true) throw {acik:1};
+      const dal=d.default_branch,kod=encodeURIComponent(dal); let bas;
+      try{bas=(await(await gh(b,'/git/ref/heads/'+kod)).json()).object.sha;}
+      catch(e){if(e.kod!=409&&e.kod!=404)throw e; // boş depo: ilk kaydı aç
+        await gh(b,'/contents/README.md',{method:'PUT',body:JSON.stringify({message:'Not deposu',content:b64('# Ajanda notlarım\n\nBu dosyaları ajanda uygulaması yazar. Depo özel kalsın.\n')})});
+        bas=(await(await gh(b,'/git/ref/heads/'+kod)).json()).object.sha;}
+      let on=oku('ajanda.depo',null); if(on?.depo!=b.depo) on={depo:b.depo,y:{}};
+      const uzak={},y={},kendi={}; let agac=on.agac;
+      const eksik=v=>Object.keys(v.d).some(k=>!N[k]);
+      if(bas==on.bas&&!Object.values(on.y).some(eksik)) Object.assign(y,on.y);
+      else{
+        agac=(await(await gh(b,'/git/commits/'+bas)).json()).tree.sha;
+        const A=(await(await gh(b,'/git/trees/'+agac+'?recursive=1')).json()).tree.filter(f=>f.type=='blob'&&/^(notlar\/[\w-]+|notlar)\.json$/.test(f.path)),iste=[];
+        for(const f of A){const v=on.y[f.path];if(v&&v.s==f.sha&&!eksik(v))y[f.path]=v;else iste.push(f);}
+        for(let i=0;i<iste.length;i+=8) await Promise.all(iste.slice(i,i+8).map(async f=>{
+          const n=coznot(await(await gh(b,'/git/blobs/'+f.sha,{headers:{Accept:'application/vnd.github.raw+json'}})).text()),v={s:f.sha,d:{}};
+          for(const k in n){v.d[k]=n[k].u;if(!uzak[k]||n[k].u>uzak[k].u)uzak[k]=n[k];} y[f.path]=v;}));
+      }
+      for(const v of Object.values(y))for(const k in v.d)if(!kendi[k]||v.d[k]>kendi[k].u)kendi[k]={u:v.d[k]};
+      return {uzak,kendi,im:{dal,kod,bas,agac,y,depo:b.depo}};
     },
-    koy:(b,sha,m)=>gh(b,'/contents/'+DOSYA,{method:'PUT',body:JSON.stringify({message:'Notlar güncellendi',content:b64(m),...(sha&&{sha})})})
+    async koy(b,im,_,kendi){
+      const G=new Set(Object.keys(N).filter(k=>kendi[k]?.u!==N[k].u).map(tabanAd)),yeni=[];
+      const grup={};for(const k in N){const g=tabanAd(k);if(G.has(g))(grup[g]??={})[k]=N[k];}
+      for(const g in grup){const m=JSON.stringify({ajanda:1,notlar:grup[g]},null,1);yeni.push({path:`notlar/${g}.json`,m,d:Object.fromEntries(Object.entries(grup[g]).map(([k,v])=>[k,v.u])),s:await blobSha(m)});}
+      for(let i=0;i<yeni.length;i+=8) await Promise.all(yeni.slice(i,i+8).map(f=>gh(b,'/git/blobs',{method:'POST',body:JSON.stringify({content:b64(f.m),encoding:'base64'})})));
+      const agac=(await(await gh(b,'/git/trees',{method:'POST',body:JSON.stringify({base_tree:im.agac,tree:yeni.map(f=>({path:f.path,mode:'100644',type:'blob',sha:f.s}))})})).json()).sha;
+      const kayit=(await(await gh(b,'/git/commits',{method:'POST',body:JSON.stringify({message:'Notlar güncellendi',tree:agac,parents:[im.bas]})})).json()).sha;
+      await gh(b,'/git/refs/heads/'+im.kod,{method:'PATCH',body:JSON.stringify({sha:kayit,force:false})}); // araya başka cihaz girdiyse 422 döner, baştan denenir
+      Object.assign(im,{bas:kayit,agac});for(const f of yeni)im.y[f.path]={s:f.s,d:f.d};
+    },
+    bitti(im){koy('ajanda.depo',{depo:im.depo,bas:im.bas,agac:im.agac,y:im.y});}
   },
   google:{ // her cihaz yalnız kendi dosyasına yazar, hepsini okur; iki cihaz birbirinin dosyasını ezemez
     async al(b){
@@ -210,7 +258,7 @@ const hataMetni=(e,g)=>g=='firebase'&&!e.bozuk?(e.giris?'Firebase girişi geçer
 async function bagla(depo,anh){
   depo=depo.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/?$/,'');anh=anh.trim();
   if(!/^[\w-]+\/[\w.-]+$/.test(depo)||!anh) return bildir('Depoyu kullaniciadi/depo biçiminde yaz ve anahtarı gir.');
-  try{const b={tur:'github',depo,anahtar:anh};if((await(await gh(b,'')).json()).private!==true)throw {acik:1};koy('ajanda.baglanti',b);localStorage.removeItem('ajanda.taban');ciz();await esitle(true);}catch(e){bildir(hataMetni(e),7000);}
+  try{const b={tur:'github',depo,anahtar:anh};if((await(await gh(b,'')).json()).private!==true)throw {acik:1};koy('ajanda.baglanti',b);localStorage.removeItem('ajanda.taban');localStorage.removeItem('ajanda.depo');ciz();await esitle(true);}catch(e){bildir(hataMetni(e),7000);}
 }
 /* Google girişi: sayfa Google'a gider, geçici izinle geri döner (yaklaşık 1 saat geçerli) */
 const adresim=()=>location.origin+location.pathname.replace(/index\.html$/,'');
@@ -229,12 +277,12 @@ async function googleDonus(){ // adreste izin varsa hemen temizler
   koy('ajanda.baglanti',b);await esitle(true);
 }
 const suresiDoldu=b=>b?.tur=='google'&&Date.now()>b.biter;
-function serit(){const b=baglanti(),k=$('#yenile');k.hidden=!suresiDoldu(b)||!navigator.onLine;}
+function serit(){const b=baglanti();$('#yenile').hidden=!suresiDoldu(b)||!navigator.onLine;}
 const b64=s=>{const u=new TextEncoder().encode(s);let r='';for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(r);};
 let suruyor=null;
 function esitle(goster){return suruyor??=esitleIc(goster).finally(()=>{suruyor=null;serit();});}
 async function esitleIc(goster){
-  const b=baglanti(); if(!b||!navigator.onLine){if(goster)bildir('İnternet yok. Bağlanınca eşitlenecek.');return;} kaydet();
+  const b=baglanti(); if(b&&!KAYNAK[b.tur]){localStorage.removeItem('ajanda.baglanti');return;} if(!b||!navigator.onLine){if(goster)bildir('İnternet yok. Bağlanınca eşitlenecek.');return;} kaydet();
   if(suresiDoldu(b)){if(goster)googleGiris();return;}
   try{for(let dene=0;;dene++){
     const {uzak,kendi,im}=await KAYNAK[b.tur].al(b), taban=oku('ajanda.taban',{}), degisen=[];
@@ -246,10 +294,10 @@ async function esitleIc(goster){
       else if(!u.t.trim()) koyN(k,{t:y.t,u:Math.max(y.u,u.u+1)});
       else {koyN(k,{t:birlestirK(k,y,u),u:Math.max(Date.now(),y.u+1,u.u+1)});degisen.push(k);}}
     const kopya=JSON.stringify({ajanda:1,notlar:N},null,1), damga=Object.fromEntries(Object.entries(N).map(([k,v])=>[k,v.u]));
-    const gonder=Object.keys(N).some(k=>kendi[k]?.u!==N[k].u||kendi[k].t!==N[k].t);
+    const gonder=Object.keys(N).some(k=>kendi[k]?.u!==N[k].u||kendi[k].t!=null&&kendi[k].t!==N[k].t);
     kaydet(); ekraniTazele(degisen);
-    if(gonder) try{await KAYNAK[b.tur].koy(b,im,kopya,kendi);}catch(e){if((e.kod==409||e.kod==422)&&dene<3)continue;throw e;}
-    koy('ajanda.taban',damga);koy('ajanda.son',Date.now());break;}
+    if(gonder) try{await KAYNAK[b.tur].koy(b,im,kopya,kendi);}catch(e){if((e.kod==409||e.kod==422)&&dene<4)continue;throw e;}
+    KAYNAK[b.tur].bitti?.(im);koy('ajanda.taban',damga);koy('ajanda.son',Date.now());break;}
     if(goster)bildir('Notların eşitlendi.');if(G=='ayar'&&goster)ciz();
   }catch(e){
     if(b.tur=='google'&&e.kod==401){koy('ajanda.baglanti',{...b,biter:0});if(goster)bildir('Google bağlantısının süresi doldu. Yenile’ye bas.');return;}

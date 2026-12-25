@@ -2,29 +2,24 @@
 
 Kareli not ajandası. Telefona ve bilgisayara uygulama gibi kurulur, internetsiz de açılır. Gün, hafta, ay ve yıl sayfaları, tarihsiz defter sayfaları, kalemle yazma, ayraç, yapılacak kutuları, arama, A4 yazdırma ve yedek var.
 
-**Notların bu depoda durmaz.** Yazdıkların kendi cihazında kalır. İstersen kendi Firebase projenle ya da kendi özel GitHub deponla telefon ve bilgisayarını eşitlersin.
+**Notların bu depoda durmaz.** Yazdıkların kendi cihazında kalır ve istersen kendi hesabında eşitlenir.
 
-## Kullanmak
+## Kendi kopyanı kur
 
-Ajandanın adresini telefonda ya da bilgisayarda aç, **Ayarlar** sayfasındaki adımla kur. Kopyalamak gerekmez.
-
-## Cihazlarını eşitle (isteğe bağlı)
-
-**Kendi Firebase'inle** (ücretsiz planda 1 GB):
-
-1. [Firebase konsolunda](https://console.firebase.google.com/) yeni proje aç.
-2. **Authentication** bölümünde **Email/Password** girişini aç. **Users** sekmesinden kendine bir e-posta ve parola ekle.
-3. **Realtime Database** oluştur. **Rules** sekmesine [firebase-kurallari.json](firebase-kurallari.json) içeriğini yapıştırıp yayınla. Bu kurallarla notlarını yalnızca sen okuyabilirsin.
-4. Proje ayarlarında bir **Web** uygulaması ekle, çıkan `firebaseConfig` kodunu kopyala.
-5. Ajandada **Ayarlar** sayfasına kodu, e-postanı ve parolanı gir. Öbür cihazlarda yalnızca bu adımı yap.
-
-**Kendi özel GitHub deponla:** adımlar **Ayarlar** sayfasında, **GitHub ile bağlan** başlığında.
-
-## Kendi GitHub'ında ayrı bir kopya
-
-1. **Use this template**, sonra **Create a new repository** de. Adı `ajanda` olsun, görünürlüğü **Public** kalsın. Ücretsiz GitHub hesabında Pages özel depodan yayın yapmıyor. Depoda yalnızca boş ajanda var.
-2. **Settings**, **Pages** bölümünde **Branch** için `main` seç, **Save** de.
+1. **Use this template**, sonra **Create a new repository** de. Adı `ajanda` olsun, görünürlüğü **Public** kalsın. Ücretsiz GitHub hesabında Pages özel depodan yayın yapmıyor. Bu depoda yalnızca boş ajanda var.
+2. Yeni deponda **Settings**, **Pages** bölümünü aç. **Branch** için `main` seç, **Save** de.
 3. Bir iki dakika sonra ajandan `https://KULLANICIADIN.github.io/ajanda/` adresinde açılır.
+4. O adresi telefonda ya da tablette aç, **Ayarlar** sayfasındaki adımla ana ekrana ekle.
+
+## Notların nerede durur
+
+Uygulama ilk açıldığında **yalnızca o cihazda** çalışır, hesap istemez. Gerisi **Ayarlar** sayfasında ve isteğe bağlı:
+
+- **Yedek al:** Bütün notları tek dosya olarak kaydeder. iPhone ve iPad'de Dosyalar ya da iCloud, Android'de Drive ya da başka bir uygulama, bilgisayarda istediğin klasör.
+- **Notlarımı geri al:** Dosyadan, GitHub'dan ya da Firebase'den. Gelen notlar eldekilere eklenir, hiçbiri silinmez.
+- **Eşitlemeli çalışma:** Bütün cihazlarda aynı notlar. Kendi özel GitHub deponu ya da kendi Firebase projeni bağlarsın, adımlar **Ayarlar** sayfasında yazar.
+
+GitHub'da her gün ayrı bir dosyadır, yalnızca değişen günler gider. Uygulama herkese açık bir depoya not yazmayı reddeder. Firebase kuralları [firebase-kurallari.json](firebase-kurallari.json) dosyasında, bu kurallarla notları yalnızca sahibi okur.
 
 ## Google Drive düğmesini açmak (yayınlayan için)
 
@@ -35,7 +30,7 @@ Google Cloud'da bir **Web application** OAuth istemcisi aç. **Authorized redire
 - Satırın solundaki boşluğa dokununca başına kutu gelir, bir daha dokununca işaretlenir.
 - Kalemle çizilen sayfa, ilk çizildiği cihazdaki düzenini korur. Küçük ekranda bütün sayfa sığacak kadar küçülür.
 - Aramada el yazısı bulunmaz.
-- Tarayıcı verilerini silersen eşitlenmemiş notlar da silinir. **Ayarlar**dan arada bir yedek al.
+- Eşitlemesiz çalışıyorsan tarayıcı verilerini silince notlar da silinir. **Ayarlar**dan arada bir yedek al.
 - Aynı gün iki cihazda birden değişirse iki yazı alt alta konur, hiçbiri silinmez.
 - Dinî bayramlar ve kandiller yalnızca 2027 için işli. Öbür yıllarda tarihi değişmeyen günler görünür.
 
