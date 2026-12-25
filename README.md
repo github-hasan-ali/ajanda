@@ -1,6 +1,6 @@
 # Ajanda
 
-Kareli not ajandası. Telefona ve bilgisayara uygulama gibi kurulur, internetsiz de açılır. Gün, hafta, ay ve yıl sayfaları, arama, A4 yazdırma ve yedek var.
+Kareli not ajandası. Telefona ve bilgisayara uygulama gibi kurulur, internetsiz de açılır. Gün, hafta, ay ve yıl sayfaları, tarihsiz defter sayfaları, kalemle yazma, ayraç, yapılacak kutuları, arama, A4 yazdırma ve yedek var.
 
 **Notların bu depoda durmaz.** Yazdıkların kendi cihazında kalır. İstersen kendi Firebase projenle ya da kendi özel GitHub deponla telefon ve bilgisayarını eşitlersin.
 
@@ -32,6 +32,9 @@ Google Cloud'da bir **Web application** OAuth istemcisi aç. **Authorized redire
 
 ## Bilmen gerekenler
 
+- Satırın solundaki boşluğa dokununca başına kutu gelir, bir daha dokununca işaretlenir.
+- Kalemle çizilen sayfa, ilk çizildiği cihazdaki düzenini korur. Küçük ekranda bütün sayfa sığacak kadar küçülür.
+- Aramada el yazısı bulunmaz.
 - Tarayıcı verilerini silersen eşitlenmemiş notlar da silinir. **Ayarlar**dan arada bir yedek al.
 - Aynı gün iki cihazda birden değişirse iki yazı alt alta konur, hiçbiri silinmez.
 - Dinî bayramlar ve kandiller yalnızca 2027 için işli. Öbür yıllarda tarihi değişmeyen günler görünür.

@@ -1,5 +1,5 @@
 // Önce ağ, olmazsa saklanan kopya. Notlara ve GitHub isteklerine dokunmaz.
-const AD='ajanda-1', DOSYALAR=['./','index.html','ajanda.css','ayar.js','veri.js','ajanda.js','Figtree.ttf','manifest.webmanifest','simge-192.png','simge-512.png','simge-180.png'];
+const AD='ajanda-2', DOSYALAR=['./','index.html','ajanda.css','ayar.js','veri.js','ajanda.js','defter.js','Kutu.ttf','Figtree.ttf','manifest.webmanifest','simge-192.png','simge-512.png','simge-180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(AD).then(c=>c.addAll(DOSYALAR)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(a=>a.startsWith('ajanda-')&&a!=AD).map(a=>caches.delete(a)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
