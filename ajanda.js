@@ -54,30 +54,40 @@ const bas=(rakam,b,s,geri,ileri,sag,cl='')=>el('header',{class:'bas'},rakam!=nul
 const alt=(...x)=>el('div',{class:'alt'},...x), bugunDugme=()=>el('button',{onclick:()=>git(G,bugun())},'Bugün'), yazdirDugme=(t,f)=>el('button',{onclick:f},t);
 const ayAralik=(a,b,L)=>a.getUTCMonth()==b.getUTCMonth()?`${a.getUTCDate()} – ${b.getUTCDate()} ${L[a.getUTCMonth()]}`:`${a.getUTCDate()} ${L[a.getUTCMonth()]} – ${b.getUTCDate()} ${L[b.getUTCMonth()]}`;
 const hAnahtar=t=>{const h=hafta(t);return `H${h.y}-${iki(h.n)}`;}, aAnahtar=t=>'A'+anahtar(t).slice(0,7);
+function miniAy(y,m,yilli){
+  const b=T(y,m,1),n=T(y,m+1,0).getUTCDate(),bg=+bugun();
+  return el('section',{class:'mini'},el('button',{onclick:()=>git('ay',b)},AYLAR[m]+(yilli?' '+y:'')),el('div',{},KISA.map(g=>el('span',{},g)),Array.from({length:sira(b)},()=>el('i')),Array.from({length:n},(_,i)=>{const t=kat(b,i),x=metin(anahtar(t));
+    return el('button',{class:[x&&'var',+t==bg&&'bugun',yilli&&+t==+S&&'secili',!yarim(t)&&sinif(t)].filter(Boolean).join(' '),'aria-label':ad(t)+(x?', notu var':''),onclick:()=>git('gun',t)},yarim(t)?el('span',{class:'yarim',style:'font-size:14px'},i+1):i+1);})));
+}
+function yaklasan(t){ // sonraki 60 gündeki özel günler; Ramazan'ın her günü tek tek yazılmaz
+  const L=[];for(let i=1;i<=60&&L.length<6;i++){const q=kat(t,i);for(const a of ozel(q))if(!/^Ramazan, (?!1\.)/.test(a)&&L.length<6)L.push([q,a]);}
+  return L.length?[el('h2',{},'Yaklaşan özel günler'),L.map(([q,a])=>el('button',{class:'yakin',onclick:()=>git('gun',q)},el('b',{},`${q.getUTCDate()} ${AYLAR[q.getUTCMonth()]}`),el('span',{class:kirmiziAd(q,a)?'tatil':''},a)))]:null;
+}
+const acik=(sol,yan,cl='')=>[el('div',{class:'acik '+cl},el('div',{class:'solsayfa'},sol),el('aside',{class:'yansayfa'},yan))];
 const C={
   gun(){
     const t=S,m=t.getUTCMonth(),i=sira(t),p=pzt(t),h=hafta(t);
     const serit=el('div',{class:'serit'},KISA.map((g,n)=>{const q=kat(p,n);return el('button',{class:metin(anahtar(q))?'var':'','aria-current':n==i?'date':null,'aria-label':ad(q),onclick:()=>git('gun',q)},el('small',{},g),el('i',{class:sinif(q)},q.getUTCDate()));}));
-    return [bas(t.getUTCDate(),AYLAR[m]+' '+GUN[i],`${MON[m]} ${DAY[i]}, ${t.getUTCFullYear()}`,ok(-1,'Önceki gün',()=>git('gun',kat(t,-1))),ok(1,'Sonraki gün',()=>git('gun',kat(t,1))),el('div',{class:'sag',title:'Ay evresi ve yılın günü'},aySimgesi(t),yilGunu(t))),
-      serit,kagit(anahtar(t),ad(t)+' notu'),ozelListe(t),alt(el('button',{onclick:()=>git('hafta')},h.n+'. hafta'),bugunDugme(),yazdirDugme('Bu günü yazdır',()=>yazdir([t],true)))];
+    return acik([bas(t.getUTCDate(),AYLAR[m]+' '+GUN[i],`${MON[m]} ${DAY[i]}, ${t.getUTCFullYear()}`,ok(-1,'Önceki gün',()=>git('gun',kat(t,-1))),ok(1,'Sonraki gün',()=>git('gun',kat(t,1))),el('div',{class:'sag',title:'Ay evresi ve yılın günü'},aySimgesi(t),yilGunu(t))),
+      serit,kagit(anahtar(t),ad(t)+' notu'),ozelListe(t),alt(el('button',{onclick:()=>git('hafta')},h.n+'. hafta'),bugunDugme(),yazdirDugme('Bu günü yazdır',()=>yazdir([t],true)))],[miniAy(t.getUTCFullYear(),m,true),yaklasan(t)],'gun');
   },
   hafta(){
     const p=pzt(S),h=hafta(S),g=[0,1,2,3,4,5,6].map(n=>kat(p,n));
-    return [bas(h.n,ayAralik(p,g[6],AYLAR),`${h.n}. hafta, ${h.y}`,ok(-1,'Önceki hafta',()=>git('hafta',kat(S,-7))),ok(1,'Sonraki hafta',()=>git('hafta',kat(S,7)))),
-      el('div',{class:'gunler'},g.map((t,n)=>el('button',{class:'satir',onclick:()=>git('gun',t),'aria-label':ad(t)},el('span',{class:'r'},el('b',{class:sinif(t)},t.getUTCDate()),el('span',{},GUN[n])),el('span',{class:'y'},metin(anahtar(t))&&el('p',{},metin(anahtar(t))),ozel(t).map(a=>el('small',{class:kirmiziAd(t,a)?'tatil':''},'— '+a)))))),
-      el('h2',{},'Haftanın notları'),kagit(hAnahtar(S),'Bu hafta için not',true),alt(bugunDugme(),yazdirDugme('Bu haftayı yazdır',()=>yazdir(g)))];
+    return acik([bas(h.n,ayAralik(p,g[6],AYLAR),`${h.n}. hafta, ${h.y}`,ok(-1,'Önceki hafta',()=>git('hafta',kat(S,-7))),ok(1,'Sonraki hafta',()=>git('hafta',kat(S,7)))),
+      el('div',{class:'gunler'},g.map((t,n)=>el('button',{class:'satir',onclick:()=>git('gun',t),'aria-label':ad(t)},el('span',{class:'r'},el('b',{class:sinif(t)},t.getUTCDate()),el('span',{},GUN[n])),el('span',{class:'y'},metin(anahtar(t))&&el('p',{},metin(anahtar(t))),ozel(t).map(a=>el('small',{class:kirmiziAd(t,a)?'tatil':''},'— '+a))))))],
+      [el('h2',{},'Haftanın notları'),kagit(hAnahtar(S),'Bu hafta için not',true),alt(bugunDugme(),yazdirDugme('Bu haftayı yazdır',()=>yazdir(g)))]);
   },
   ay(){
     const y=S.getUTCFullYear(),m=S.getUTCMonth(),b=T(y,m,1),p=pzt(b),son=T(y,m+1,0),n=Math.ceil((sira(b)+son.getUTCDate())/7)*7,bg=+bugun();
-    return [bas(m+1,`${AYLAR[m]} ${y}`,`${MON[m]} ${y}`,ok(-1,'Önceki ay',()=>git('ay',T(y,m-1,1))),ok(1,'Sonraki ay',()=>git('ay',T(y,m+1,1)))),
-      el('div',{class:'ay'},KISA.map(g=>el('div',{class:'g'},g)),Array.from({length:n},(_,i)=>{const t=kat(p,i),x=metin(anahtar(t));return el('button',{class:(t.getUTCMonth()!=m?'dis ':'')+(+t==bg?'bugun':''),'aria-label':[ad(t),...ozel(t),x&&'notu var'].filter(Boolean).join(', '),onclick:()=>git('gun',t)},el('b',{class:sinif(t)},t.getUTCDate()),ozel(t).slice(0,1).map(a=>el('small',{class:kirmiziAd(t,a)?'tatil':''},a)),x&&el('em',{},x.trim().split('\n')[0]));})),
-      el('h2',{},'Ayın notları'),kagit(aAnahtar(S),'Bu ay için not',true),alt(bugunDugme(),yazdirDugme('Bu ayın notlarını yazdır',()=>yazdir(Array.from({length:son.getUTCDate()},(_,i)=>kat(b,i)))))];
+    return acik([bas(m+1,`${AYLAR[m]} ${y}`,`${MON[m]} ${y}`,ok(-1,'Önceki ay',()=>git('ay',T(y,m-1,1))),ok(1,'Sonraki ay',()=>git('ay',T(y,m+1,1)))),
+      el('div',{class:'ay'},KISA.map(g=>el('div',{class:'g'},g)),Array.from({length:n},(_,i)=>{const t=kat(p,i),x=metin(anahtar(t));return el('button',{class:(t.getUTCMonth()!=m?'dis ':'')+(+t==bg?'bugun':''),'aria-label':[ad(t),...ozel(t),x&&'notu var'].filter(Boolean).join(', '),onclick:()=>git('gun',t)},el('b',{class:sinif(t)},t.getUTCDate()),ozel(t).slice(0,1).map(a=>el('small',{class:kirmiziAd(t,a)?'tatil':''},a)),x&&el('em',{},x.trim().split('\n')[0]));}))],
+      [el('h2',{},'Ayın notları'),kagit(aAnahtar(S),'Bu ay için not',true),alt(bugunDugme(),yazdirDugme('Bu ayın notlarını yazdır',()=>yazdir(Array.from({length:son.getUTCDate()},(_,i)=>kat(b,i)))))]);
   },
   yil(){
-    const y=S.getUTCFullYear(),bg=+bugun();
+    const y=S.getUTCFullYear();
     return [bas(null,String(y),'Kırmızı günler resmî tatil. Nokta olan günlerde not var.',ok(-1,'Önceki yıl',()=>git('yil',T(y-1,0,1))),ok(1,'Sonraki yıl',()=>git('yil',T(y+1,0,1)))),
       y!=2027&&el('p',{class:'hs'},'Dinî bayram ve kandiller yalnızca 2027 için işli.'),
-      el('div',{class:'yil'},AYLAR.map((a,m)=>{const b=T(y,m,1),n=T(y,m+1,0).getUTCDate();return el('section',{class:'mini'},el('button',{onclick:()=>git('ay',b)},a),el('div',{},KISA.map(g=>el('span',{},g)),Array.from({length:sira(b)},()=>el('i')),Array.from({length:n},(_,i)=>{const t=kat(b,i),x=metin(anahtar(t));return el('button',{class:[x&&'var',+t==bg&&'bugun',!yarim(t)&&sinif(t)].filter(Boolean).join(' '),'aria-label':ad(t)+(x?', notu var':''),onclick:()=>git('gun',t)},yarim(t)?el('span',{class:'yarim',style:'font-size:14px'},i+1):i+1);})));}))];
+      el('div',{class:'yil'},AYLAR.map((_,m)=>miniAy(y,m)))];
   },
   ara(){
     const liste=el('div'),kc=s=>s.toLocaleLowerCase('tr'),q=el('input',{class:'alan',type:'search',placeholder:'Notlarda ara','aria-label':'Notlarda ara',oninput:bul});
@@ -112,7 +122,7 @@ function fbForm(){
     el('ol',{},el('li',{},dis('https://console.firebase.google.com/','Firebase konsolunda'),' yeni proje aç.'),el('li',{},'Authentication bölümünde Email/Password girişini aç, Users sekmesinden kendine bir e-posta ve parola ekle.'),el('li',{},'Realtime Database oluştur. Kurallar (Rules) sekmesine şu düğmeyle kopyaladığın metni yapıştırıp yayınla: ',el('button',{class:'dugme',type:'button',onclick:async()=>{try{await navigator.clipboard.writeText(KURALLAR);bildir('Kurallar kopyalandı.');}catch{bildir('Kopyalanamadı. Kurallar uygulama deposundaki firebase-kurallari.json dosyasında.',7000);}}},'Kuralları kopyala')),el('li',{},'Proje ayarlarında bir Web uygulaması ekle, çıkan firebaseConfig kodunu kopyala.')),
     el('label',{for:'fbkod'},'firebaseConfig kodu'),kod,el('label',{for:'fbposta'},'E-posta'),ps,el('label',{for:'fbparola'},'Parola'),pr,el('p',{style:'margin-top:10px'},'Parola saklanmaz. Giriş bu cihazda açık kalır, ortak kullanılan bilgisayarda bağlanma.'),el('button',{class:'dugme ana',onclick:()=>fbBagla(kod.value,ps.value,pr.value)},'Firebase’e bağlan'));
 }
-function ciz(){for(const d of document.querySelectorAll('#sekme button'))d.dataset.g==G?d.setAttribute('aria-current','page'):d.removeAttribute('aria-current');$('#sayfa').replaceChildren(...C[G]().filter(Boolean));document.title=G=='gun'?ad(S):'Ajanda';}
+function ciz(){$('#sayfa').className='g-'+G;for(const d of document.querySelectorAll('#sekme button'))d.dataset.g==G?d.setAttribute('aria-current','page'):d.removeAttribute('aria-current');$('#sayfa').replaceChildren(...C[G]().filter(Boolean));document.title=G=='gun'?ad(S):'Ajanda';}
 
 /* ---- yazdırma: A4, solda delgeç payı ---- */
 function yazdir(gunler,bos){

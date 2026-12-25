@@ -62,11 +62,24 @@ h2{font-size:17px;font-weight:600;color:var(--tarih);margin:28px 0 8px}
 textarea.kod{border:1px solid var(--cizgi);border-radius:8px;padding:10px 12px;min-height:120px;font-size:16px;line-height:1.4;overflow:auto}
 .ayar li .dugme{margin:4px 0}
 details summary{cursor:pointer;padding:10px 0;font-weight:500}
+.acik.gun .yansayfa{display:none}
+.mini .secili{background:var(--kare)}
+.yakin{display:grid;grid-template-columns:92px 1fr;gap:8px;width:100%;padding:9px 0;border-top:1px dashed var(--cizgi);font-size:14px}.yakin b{font-weight:600;color:var(--tarih)}
 #bildirim{position:fixed;z-index:9;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tarih);color:var(--zemin);padding:10px 16px;border-radius:8px;max-width:calc(100vw - 24px);width:max-content}#bildirim:empty{display:none}
 #yenile{max-width:744px;margin:0 auto;padding:4px 12px;color:var(--soluk);font-size:14px}#yenile button{min-height:44px;padding:0 8px;font-weight:600;color:var(--tarih);text-decoration:underline}
 #baski{display:none}
 @media(max-width:560px){:root{--sol:2}.satir{grid-template-columns:68px 1fr}.rakam{font-size:36px}.ay button{min-height:76px;padding:3px}.ay small{display:none}.ay button.var::after{display:block}.ay em{font-size:11px}}
 @media(min-width:900px){body{padding:0 0 32px}#sekme{position:static;justify-content:center;border-top:0;border-bottom:1px solid var(--cizgi);padding:0}#sekme button{flex:none;padding:14px 20px}#sekme button[aria-current]{box-shadow:inset 0 -2px var(--kirmizi)}#bildirim{bottom:24px}.ay button{min-height:112px}}
+/* bilgisayar ve yatay tablet: açık ajanda, iki sayfa */
+@media(min-width:1000px){
+main{max-width:1240px;padding:20px 32px 32px}main.g-ara,main.g-ayar{max-width:744px}
+.acik{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:48px}.acik.gun{grid-template-columns:minmax(0,1fr) 280px}.acik.gun .yansayfa{display:block}
+.yansayfa{border-left:1px solid var(--cizgi);padding-left:32px}.yansayfa>h2:first-child{margin:0;min-height:56px;display:flex;align-items:center}
+.acik.gun textarea{min-height:max(calc(var(--k)*20),round(down,calc(100dvh - 330px),var(--k)))}.kisa textarea{min-height:max(calc(var(--k)*12),round(down,calc(100dvh - 250px),var(--k)))}
+.yil{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 44px}.ay button{min-height:max(96px,calc((100dvh - 200px)/6))}
+.satir{min-height:max(84px,calc((100dvh - 180px)/7))}
+.satir:hover,.ay button:hover,.sonuc:hover,.yakin:hover,.mini div button:hover{background:var(--kare)}
+}
 @media print{
 :root{color-scheme:light}@page{size:A4;margin:13mm 20mm}body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}body>:not(#baski){display:none!important}#baski{display:block}
 .yaprak{break-after:page}.yaprak:last-child{break-after:auto}
